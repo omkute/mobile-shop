@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useAuth } from '../features/auth/use-auth';
-import { useCart } from '../features/cart/cart-context';
+import { useCart } from '../features/cart/use-cart';
 
 export function SiteHeader() {
   const { user, logout, isLoggingOut } = useAuth();

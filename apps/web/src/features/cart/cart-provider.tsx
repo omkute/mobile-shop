@@ -1,21 +1,11 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Cart } from '@volt/contracts';
 import { useAuth } from '../auth/use-auth';
 import { addToCart, fetchCart, removeCartItem, updateCartItem } from './api';
+import { CartContext } from './cart-context';
 
 const CART_QUERY_KEY = ['cart'] as const;
-
-interface CartContextValue {
-  cart: Cart | undefined;
-  isLoading: boolean;
-  addItem: (productId: string, quantity: number) => Promise<Cart>;
-  updateItem: (productId: string, quantity: number) => Promise<Cart>;
-  removeItem: (productId: string) => Promise<Cart>;
-  isUpdating: boolean;
-}
-
-const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -55,7 +45,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
               }
             : item,
         );
-        // If quantity is 0, keep optimistic as removed? Keep as 0 for now, rollback will restore.
         if (quantity === 0) {
           nextItems = nextItems.filter((item) => item.productId !== productId);
         }
@@ -124,10 +113,4 @@ export function CartProvider({ children }: { children: ReactNode }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-export function useCart(): CartContextValue {
-  const context = useContext(CartContext);
-  if (!context) throw new Error('useCart must be used within a CartProvider');
-  return context;
 }

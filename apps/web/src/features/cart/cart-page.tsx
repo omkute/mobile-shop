@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ApiError } from '../../lib/api';
-import { useCart } from './cart-context';
+import { useCart } from './use-cart';
 import { formatMoney } from '../catalog/product-format';
 
 export function CartPage() {

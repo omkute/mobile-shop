@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, fetchProductDetail } from '../../lib/api';
-import { useCart } from '../cart/cart-context';
+import { useCart } from '../cart/use-cart';
 import { describeStock, formatMoney, stockTone } from './product-format';
 
 export function ProductDetailPage() {

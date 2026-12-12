@@ -7,7 +7,7 @@ import { LoginPage } from './features/auth/login-page';
 import { RegisterPage } from './features/auth/register-page';
 import { RequireAuth } from './features/auth/require-auth';
 import { CartPage } from './features/cart/cart-page';
-import { CartProvider } from './features/cart/cart-context';
+import { CartProvider } from './features/cart/cart-provider';
 import { CatalogSection } from './features/catalog/catalog-section';
 import { Hero, TrustStrip } from './features/catalog/hero';
 import { ProductDetailPage } from './features/catalog/product-detail-page';
