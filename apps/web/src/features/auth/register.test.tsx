@@ -164,6 +164,31 @@ describe('registration flow', () => {
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
   });
 
+  it('shows inline validation without sending a request', async () => {
+    let requests = 0;
+    server.use(
+      http.post('*/api/auth/register', () => {
+        requests += 1;
+        return HttpResponse.json(registeredUser, { status: 201 });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderApp(['/register']);
+
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText('Name is required.')).toBeInTheDocument();
+    expect(screen.getByText('Email is required.')).toBeInTheDocument();
+    expect(screen.getByText('Password must be at least 10 characters.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/name/i)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/name/i)).toHaveAttribute(
+      'aria-describedby',
+      'register-name-error',
+    );
+    expect(requests).toBe(0);
+  });
+
   it('does not store the token in localStorage', async () => {
     server.use(
       http.post('*/api/auth/register', () => {
