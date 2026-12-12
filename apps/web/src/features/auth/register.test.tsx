@@ -70,6 +70,22 @@ describe('registration flow', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/already/i);
   });
 
+  it('shows a friendly error when the network request fails', async () => {
+    server.use(http.post('*/api/auth/register', () => HttpResponse.error()));
+
+    const user = userEvent.setup();
+    renderApp(['/register']);
+
+    await user.type(screen.getByLabelText(/name/i), 'Ada');
+    await user.type(screen.getByLabelText(/email/i), 'ada@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'password123');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Registration failed. Please try again.',
+    );
+  });
+
   it('shows a validation error in an alert', async () => {
     server.use(
       http.post('*/api/auth/register', () => {
