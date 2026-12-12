@@ -9,3 +9,11 @@ export {
   type ProductSpecs,
   type ProductSummary,
 } from './product';
+export {
+  authRoleSchema,
+  authUserSchema,
+  registerInputSchema,
+  type AuthRole,
+  type AuthUser,
+  type RegisterInput,
+} from './auth';

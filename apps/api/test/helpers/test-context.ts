@@ -19,7 +19,7 @@ export function createTestContext(): TestContext {
   return {
     db,
     async reset() {
-      await db.execute(sql`TRUNCATE TABLE products RESTART IDENTITY CASCADE`);
+      await db.execute(sql`TRUNCATE TABLE users, products RESTART IDENTITY CASCADE`);
     },
     async close() {
       await pool.end();

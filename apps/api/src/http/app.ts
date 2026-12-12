@@ -1,10 +1,17 @@
 import express, { type Express } from 'express';
 import type { ProductRepository } from '../application/ports/product-repository';
+import type { PasswordHasher } from '../application/ports/password-hasher';
+import type { SessionTokenIssuer } from '../application/ports/session-token';
+import type { UserRepository } from '../application/ports/user-repository';
 import { errorHandler, notFoundHandler } from './errors';
 import { createProductRoutes } from './routes/products';
 
 export interface AppDependencies {
   products: ProductRepository;
+  users?: UserRepository;
+  passwordHasher?: PasswordHasher;
+  sessionTokens?: SessionTokenIssuer;
+  cookieSecure?: boolean;
 }
 
 export function createApp({ products }: AppDependencies): Express {

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import type { UserRole } from '../domain/user';
 import type { ProductSpecs, ProductStatus } from '../domain/product';
 
 export const products = pgTable(
@@ -39,5 +40,23 @@ export const products = pgTable(
     index('products_active_model_trgm_idx')
       .using('gin', sql`lower(${table.model}) gin_trgm_ops`)
       .where(sql`${table.status} = 'ACTIVE'`),
+  ],
+);
+
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    passwordHash: text('password_hash').notNull(),
+    role: text('role').$type<UserRole>().notNull().default('CUSTOMER'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('users_name_nonempty', sql`length(trim(${table.name})) > 0`),
+    check('users_role_valid', sql`${table.role} in ('CUSTOMER', 'ADMIN')`),
+    check('users_email_normalized', sql`${table.email} = lower(trim(${table.email}))`),
   ],
 );
