@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/http/app';
+import { DrizzleCartRepository } from '../../src/infrastructure/repositories/drizzle-cart-repository';
 import { DrizzleProductRepository } from '../../src/infrastructure/repositories/drizzle-product-repository';
 import { DrizzleUserRepository } from '../../src/infrastructure/repositories/drizzle-user-repository';
 import { JoseSessionTokenIssuer } from '../../src/infrastructure/security/jose-session-token';
@@ -16,6 +17,7 @@ const app = createApp({
   passwordHasher: new ScryptPasswordHasher(),
   sessionTokens: sessions,
   sessionVerifier: sessions,
+  carts: new DrizzleCartRepository(context.db),
   cookieSecure: false,
 });
 
@@ -24,15 +26,6 @@ async function registerAndLogin(email = 'ada@example.com'): Promise<string> {
     .post('/api/auth/register')
     .send({ name: 'Ada Lovelace', email, password: 'password123' })
     .expect(201);
-  const response = await request(app)
-    .post('/api/auth/login')
-    .send({ email, password: 'password123' })
-    .expect(200);
-  const setCookie = response.headers['set-cookie'] as unknown as string[];
-  return (setCookie[0] ?? '').split(';')[0] ?? '';
-}
-
-async function loginAs(email: string): Promise<string> {
   const response = await request(app)
     .post('/api/auth/login')
     .send({ email, password: 'password123' })

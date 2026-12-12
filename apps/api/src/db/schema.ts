@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import type { UserRole } from '../domain/user';
 import type { ProductSpecs, ProductStatus } from '../domain/product';
 
@@ -58,5 +68,36 @@ export const users = pgTable(
     check('users_name_nonempty', sql`length(trim(${table.name})) > 0`),
     check('users_role_valid', sql`${table.role} in ('CUSTOMER', 'ADMIN')`),
     check('users_email_normalized', sql`${table.email} = lower(trim(${table.email}))`),
+  ],
+);
+
+export const carts = pgTable('carts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const cartItems = pgTable(
+  'cart_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    cartId: uuid('cart_id')
+      .notNull()
+      .references(() => carts.id, { onDelete: 'cascade' }),
+    productId: uuid('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    quantity: integer('quantity').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('cart_items_quantity_range', sql`${table.quantity} >= 1 AND ${table.quantity} <= 10`),
+    index('cart_items_cart_id_idx').on(table.cartId),
+    unique('cart_items_cart_product_unique').on(table.cartId, table.productId),
   ],
 );

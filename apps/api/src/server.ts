@@ -1,5 +1,6 @@
 import { loadConfig } from './config';
 import { createDb } from './db/client';
+import { DrizzleCartRepository } from './infrastructure/repositories/drizzle-cart-repository';
 import { DrizzleProductRepository } from './infrastructure/repositories/drizzle-product-repository';
 import { DrizzleUserRepository } from './infrastructure/repositories/drizzle-user-repository';
 import { JoseSessionTokenIssuer } from './infrastructure/security/jose-session-token';
@@ -16,6 +17,7 @@ const app = createApp({
   passwordHasher: new ScryptPasswordHasher(),
   sessionTokens: sessions,
   sessionVerifier: sessions,
+  carts: new DrizzleCartRepository(db),
   cookieSecure: config.nodeEnv === 'production',
   allowedOrigins: [config.webOrigin],
 });

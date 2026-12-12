@@ -11,3 +11,34 @@ export class InvalidCredentialsError extends Error {
     this.name = 'InvalidCredentialsError';
   }
 }
+
+export class ProductNotFoundError extends Error {
+  constructor() {
+    super('Product not found');
+    this.name = 'ProductNotFoundError';
+  }
+}
+
+export class InsufficientStockError extends Error {
+  constructor(
+    public readonly availableStock: number,
+    message = 'Insufficient stock',
+  ) {
+    super(message);
+    this.name = 'InsufficientStockError';
+  }
+}
+
+export class CartFullError extends Error {
+  constructor() {
+    super('Cart is full');
+    this.name = 'CartFullError';
+  }
+}
+
+export class CartItemNotFoundError extends Error {
+  constructor() {
+    super('Cart item not found');
+    this.name = 'CartItemNotFoundError';
+  }
+}
