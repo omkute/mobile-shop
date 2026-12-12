@@ -4,7 +4,7 @@ const DEV_JWT_SECRET = 'dev-only-insecure-jwt-secret-change-me-please-32chars-mi
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   DATABASE_URL: z.string().min(1).default('postgresql://volt:volt@localhost:5433/volt'),
   JWT_SECRET: z.string().min(32).optional(),
 });

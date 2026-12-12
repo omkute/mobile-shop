@@ -29,11 +29,11 @@ npm run db:seed
 npm run dev
 ```
 
-- Web: <http://localhost:5173>
-- API: <http://localhost:3000/api/health>
-- Catalog: <http://localhost:3000/api/products>
+- Web: <http://localhost:3002>
+- API: <http://localhost:3001/api/health>
+- Catalog: <http://localhost:3001/api/products>
 
-The Vite dev server proxies `/api` to port 3000, so cookies and requests stay
+The Vite dev server proxies `/api` to port 3001, so cookies and requests stay
 same-origin in development.
 
 ### Database scripts
