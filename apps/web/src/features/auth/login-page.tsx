@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { loginInputSchema, type LoginInput } from '@volt/contracts';
 import { ApiError } from '../../lib/api';
@@ -14,12 +14,19 @@ function nextPath(value: string | null): string {
 }
 
 export function LoginPage() {
-  const { login, isLoggingIn } = useAuth();
+  const { user, login, isLoggingIn } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [values, setValues] = useState<LoginInput>({ email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [destination, setDestination] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user && destination) {
+      navigate(destination, { replace: true });
+    }
+  }, [destination, navigate, user]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,7 +48,7 @@ export function LoginPage() {
 
     try {
       await login(parsed.data);
-      navigate(nextPath(searchParams.get('next')), { replace: true });
+      setDestination(nextPath(searchParams.get('next')));
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.code === 'INVALID_CREDENTIALS') {

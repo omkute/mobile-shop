@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../features/auth/auth-context';
 
 export function SiteHeader() {
-  const { user } = useAuth();
+  const { user, logout, isLoggingOut } = useAuth();
 
   return (
     <header className="site-header">
@@ -17,9 +17,20 @@ export function SiteHeader() {
           <a href="#shop">Shop</a>
           <a href="#why-volt">Why Volt</a>
           {user ? (
-            <span className="site-header__account" aria-label="Signed in account">
-              {user.name}
-            </span>
+            <>
+              <Link to="/account">Account</Link>
+              <span className="site-header__account" aria-label="Signed in account">
+                {user.name}
+              </span>
+              <button
+                type="button"
+                className="site-header__logout"
+                onClick={() => void logout()}
+                disabled={isLoggingOut}
+              >
+                Log out
+              </button>
+            </>
           ) : (
             <>
               <Link to="/login">Sign in</Link>

@@ -1,9 +1,11 @@
 import { Route, Routes } from 'react-router';
 import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
+import { AccountPage } from './features/auth/account-page';
 import { AuthProvider } from './features/auth/auth-context';
 import { LoginPage } from './features/auth/login-page';
 import { RegisterPage } from './features/auth/register-page';
+import { RequireAuth } from './features/auth/require-auth';
 import { CatalogSection } from './features/catalog/catalog-section';
 import { Hero, TrustStrip } from './features/catalog/hero';
 import { ProductDetailPage } from './features/catalog/product-detail-page';
@@ -31,6 +33,14 @@ export function App() {
           <Route path="/" element={<CatalogPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/account"
+            element={
+              <RequireAuth>
+                <AccountPage />
+              </RequireAuth>
+            }
+          />
           <Route path="/products/:slug" element={<ProductDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

@@ -1088,6 +1088,54 @@ select:focus-visible {
   color: #18181b;
 }
 
+.site-header__logout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-underline-offset: 5px;
+}
+
+.site-header__logout:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.site-header__logout:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.account-summary {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.account-summary div {
+  display: grid;
+  gap: 4px;
+}
+
+.account-summary dt {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.account-summary dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #18181b;
+}
+
 @media (max-width: 360px) {
   .auth-page {
     padding: 40px 16px 56px;

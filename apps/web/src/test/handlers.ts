@@ -34,6 +34,12 @@ export const sampleProductList: ProductListResponse = {
 };
 
 export const handlers = [
+  http.get('*/api/auth/me', () => {
+    return HttpResponse.json(
+      { error: { code: 'UNAUTHENTICATED', message: 'Authentication required' } },
+      { status: 401 },
+    );
+  }),
   http.get('*/api/products', () => {
     return HttpResponse.json(sampleProductList);
   }),
