@@ -139,3 +139,20 @@ Honest follow-ups, not retrofitted red commits:
 
 Verification at the M3 tip: `npm run verify` and `npm run format:check` passed
 with 80 API tests and 44 web tests.
+
+## M4 evidence (honest)
+
+M4 kept every red, green, and follow-up commit in place.
+
+| Story             | Red commit and observed failure                                                             | Green commit |
+| ----------------- | ------------------------------------------------------------------------------------------- | ------------ |
+| Cart API (US-7–9) | `00197c0` — `/api/cart` routes absent, 11 of 13 cart behaviours failed with `404`           | `a1ab05b`    |
+| Cart web (US-7–9) | `5336f19` — no add-to-cart button, cart page, or header count; 8 web cart behaviours failed | `fae3c89`    |
+
+Honest follow-ups, not retrofitted red commits:
+
+- `2740a1c` — split the cart provider/context/hook so hot reload keeps working
+  without a lint warning.
+
+Verification at the M4 tip: `npm run verify` and `npm run format:check` passed
+with 93 API tests and 52 web tests.

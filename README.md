@@ -3,10 +3,10 @@
 A calm, curated smartphone store built as a craft apprenticeship: **TDD, clean
 code, Extreme Programming, and full-stack ownership**.
 
-> Status: Milestone 3 — accounts. Shoppers can browse, search, filter, sort, and
+> Status: Milestone 4 — cart. Shoppers can browse, search, filter, sort, and
 > paginate active products, view product details by slug, create an account,
-> sign in, stay signed in across refreshes, and sign out. Cart, checkout, and
-> admin follow in `docs/roadmap.md`.
+> sign in, stay signed in across refreshes, sign out, and manage a server-side
+> cart with live pricing. Checkout, orders, and admin follow in `docs/roadmap.md`.
 
 ## Stack
 
@@ -73,6 +73,21 @@ separate database created by the Compose init script.
 - The session is an `HttpOnly`, `SameSite=Lax` cookie valid for one hour. Set
   `WEB_ORIGIN` to the deployed web origin; it defaults to
   `http://localhost:3002`.
+
+## Public API (cart)
+
+- `GET /api/cart` — returns the current user's cart with live prices. Requires
+  authentication (`401`).
+- `POST /api/cart/items` — adds a product (`productId`, `quantity` 1–10). Adding
+  the same product increments its quantity. Returns the updated cart. Quantity
+  bounds are validated (`400`), insufficient stock returns `409
+INSUFFICIENT_STOCK`, more than 20 distinct products returns `409 CART_FULL`,
+  missing/archived products return `404`.
+- `PATCH /api/cart/items/:productId` — sets the quantity for a line (0 removes
+  it). Revalidated against current stock. Missing lines return `404
+CART_ITEM_NOT_FOUND`.
+- `DELETE /api/cart/items/:productId` — removes a line. Missing lines return
+  `404`.
 
 ## Quality gates
 

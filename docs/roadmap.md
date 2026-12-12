@@ -61,14 +61,21 @@ registration/login/session suites, timing-comparable unknown-email handling,
 red → green series and the honest follow-up commits are listed in
 [`docs/tdd-workflow.md`](tdd-workflow.md#m3-evidence-honest).
 
-## M4 — Cart
+## M4 — Cart ✅
 
-- [ ] `carts`, `cart_items` tables with constraints.
-- [ ] Add/update/remove/list use cases with stock validation.
-- [ ] Cart page, quantity stepper, optimistic updates with rollback.
-- [ ] Tests: stock limits, duplicate adds, totals, isolation between users.
+- [x] `carts`, `cart_items` tables with constraints.
+- [x] Add/update/remove/list use cases with stock validation.
+- [x] Cart page, quantity stepper, optimistic updates with rollback.
+- [x] Tests: stock limits, duplicate adds, totals, isolation between users.
 
 **Exit:** two users cannot see each other's carts; totals always match server data.
+Cart totals are recomputed from live catalog prices on every read; client totals
+are never trusted.
+
+**Evidence:** 93 API tests and 52 web tests, including real-PostgreSQL cart
+suites covering duplicate adds, stock and `CART_FULL` limits, live-price
+recalculation, and user isolation, plus web optimistic-update rollback. The
+red → green series is listed in [`docs/tdd-workflow.md`](tdd-workflow.md#m4-evidence-honest).
 
 ## M5 — Checkout & orders
 
