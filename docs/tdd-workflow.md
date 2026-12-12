@@ -130,6 +130,8 @@ Honest follow-ups, not retrofitted red commits:
   fixes.
 - `91270e2` — typed Express request augmentation without a lint-suppressing
   namespace.
+- `656c5f3` — split the auth provider/context/hook so hot reload keeps working
+  without a lint warning.
 - `45d997c` — moved the dev servers to ports 3001/3002 so port 3000 stays
   available for another local app.
 - `d0c8688` — characterization test for existing inline registration validation;

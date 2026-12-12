@@ -58,7 +58,7 @@ middleware boundary; the first concrete admin routes arrive in M6.
 **Evidence:** 80 API tests and 44 web tests, including real-PostgreSQL
 registration/login/session suites, timing-comparable unknown-email handling,
 `429 RATE_LIMITED`, origin rejection, and cookie/refresh behaviour. The
-red → green series and the two honest follow-up commits are listed in
+red → green series and the honest follow-up commits are listed in
 [`docs/tdd-workflow.md`](tdd-workflow.md#m3-evidence-honest).
 
 ## M4 — Cart
