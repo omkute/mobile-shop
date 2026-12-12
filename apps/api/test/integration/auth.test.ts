@@ -46,7 +46,7 @@ describe('POST /api/auth/register', () => {
 
     const setCookie = response.headers['set-cookie'];
     expect(Array.isArray(setCookie)).toBe(true);
-    const cookie = (setCookie as string[])[0] ?? '';
+    const cookie = (setCookie as unknown as string[])[0] ?? '';
     expect(cookie).toContain('volt_session=');
     expect(cookie.toLowerCase()).toContain('httponly');
     expect(cookie).toContain('SameSite=Lax');
