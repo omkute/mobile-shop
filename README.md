@@ -3,9 +3,9 @@
 A calm, curated smartphone store built as a craft apprenticeship: **TDD, clean
 code, Extreme Programming, and full-stack ownership**.
 
-> Status: Milestone 1 — walking skeleton. The catalog is served by PostgreSQL
-> through an Express API and rendered by React. Accounts, cart, checkout, and
-> admin follow in `docs/roadmap.md`.
+> Status: Milestone 2 — catalog. Shoppers can browse, search, filter, sort, and
+> paginate active products, and view product details by slug. Accounts, cart,
+> checkout, and admin follow in `docs/roadmap.md`.
 
 ## Stack
 
@@ -49,6 +49,14 @@ npm run db:migrate:test -w @volt/api   # apply migrations to volt_test
 
 Integration tests use `postgresql://volt:volt@localhost:5433/volt_test`, a
 separate database created by the Compose init script.
+
+## Public API (catalog)
+
+- `GET /api/products` — list active products. Query params: `q`, `brand`,
+  `minPrice`, `maxPrice` (rupees, inclusive), `sort` (`newest`, `price_asc`,
+  `price_desc`), `page` (default 1), `pageSize` (default 12, max 50).
+- `GET /api/products/:slug` — fetch one active product by slug, including its
+  description and full specs. Missing or non-active products return `404`.
 
 ## Quality gates
 

@@ -7,6 +7,9 @@ const noProducts: ProductRepository = {
   async findActivePage() {
     return { items: [], total: 0 };
   },
+  async findActiveBySlug() {
+    return null;
+  },
 };
 
 const app = createApp({ products: noProducts });

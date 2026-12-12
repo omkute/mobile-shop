@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { ProductSummary } from '@volt/contracts';
 import { describeSpecs, describeStock, formatMoney, stockTone } from './product-format';
 
@@ -5,7 +6,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   const soldOut = product.stock === 0;
 
   return (
-    <article className="product-card">
+    <Link className="product-card" to={`/products/${product.slug}`}>
       <div className="product-card__media">
         <img
           src={product.imageUrl}
@@ -29,6 +30,6 @@ export function ProductCard({ product }: { product: ProductSummary }) {
           </p>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }

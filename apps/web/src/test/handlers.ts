@@ -37,4 +37,14 @@ export const handlers = [
   http.get('*/api/products', () => {
     return HttpResponse.json(sampleProductList);
   }),
+  http.get('*/api/products/:slug', ({ params }) => {
+    const product = sampleProductList.items.find((item) => item.slug === params.slug);
+    if (!product) {
+      return HttpResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'Product not found' } },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(product);
+  }),
 ];

@@ -24,10 +24,48 @@ export const productSummarySchema = z.object({
   specs: productSpecsSchema,
 });
 
-export const productListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(50).default(12),
-});
+const optionalTrimmedTextSchema = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim() : value),
+  z
+    .string()
+    .transform((value) => (value === '' ? undefined : value))
+    .optional(),
+);
+
+const rupeeAmountSchema = z
+  .union([z.string(), z.number()])
+  .transform((value) => (typeof value === 'number' ? value.toString().trim() : value.trim()))
+  .refine((value) => /^\d+(\.\d{1,2})?$/.test(value), {
+    message: 'must be a nonnegative amount with at most 2 decimal places',
+  })
+  .transform((value) => Number(value));
+
+export const productListQuerySchema = z
+  .object({
+    q: optionalTrimmedTextSchema,
+    brand: optionalTrimmedTextSchema,
+    minPrice: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      rupeeAmountSchema.optional(),
+    ),
+    maxPrice: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      rupeeAmountSchema.optional(),
+    ),
+    sort: z.enum(['newest', 'price_asc', 'price_desc']).default('newest'),
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50).default(12),
+  })
+  .refine(
+    (value) =>
+      value.minPrice === undefined ||
+      value.maxPrice === undefined ||
+      value.minPrice <= value.maxPrice,
+    {
+      message: 'minPrice must not be greater than maxPrice',
+      path: ['minPrice'],
+    },
+  );
 
 export const productListSchema = z.object({
   items: z.array(productSummarySchema),

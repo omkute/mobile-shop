@@ -29,25 +29,19 @@ until the current one meets the Definition of Done in `requirements.md`.
 lint, and production builds green. Integration tests were observed red before
 the migration was applied, then green after it. CI runs the same gates.
 
-## M2 — Catalog (next)
+## M2 — Catalog ✅
 
-- [ ] Product detail by slug.
-- [ ] Search (`q`), brand filter, price range, sorting.
-- [ ] Pagination UI and empty states.
-- [ ] Performance index migration; explain plan check.
-- [ ] API contract tests for invalid queries.
-
-**Exit:** catalog can be explored entirely by mouse and keyboard.
-
-## M2 — Catalog
-
-- [ ] Product detail by slug.
-- [ ] Search (`q`), brand filter, price range, sorting.
-- [ ] Pagination UI and empty states.
-- [ ] Performance index migration; explain plan check.
-- [ ] API contract tests for invalid queries.
+- [x] Product detail by slug.
+- [x] Search (`q`), brand filter, price range, sorting.
+- [x] Pagination UI and empty states.
+- [x] Performance index migration; explain plan check.
+- [x] API contract tests for invalid queries.
 
 **Exit:** catalog can be explored entirely by mouse and keyboard.
+
+**Evidence:** 30 API tests (unit + integration against real PostgreSQL), 19 web
+tests, React Router 7 routes, index migration `0001`, and EXPLAIN evidence in
+`docs/catalog-performance.md`.
 
 ## M3 — Accounts
 

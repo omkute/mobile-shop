@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter, type MemoryRouterProps } from 'react-router';
 import { render } from '@testing-library/react';
 import { App } from '../App';
 
-export function renderApp() {
+export function renderApp(initialEntries: MemoryRouterProps['initialEntries'] = ['/']) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -14,7 +15,9 @@ export function renderApp() {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <App />
+      <MemoryRouter initialEntries={initialEntries}>
+        <App />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

@@ -35,6 +35,10 @@ class StubProductRepository implements ProductRepository {
     this.calls.push(params);
     return this.result;
   }
+
+  async findActiveBySlug(): Promise<Product | null> {
+    return null;
+  }
 }
 
 describe('ListProducts', () => {
@@ -43,7 +47,7 @@ describe('ListProducts', () => {
 
     const result = await new ListProducts(repository).execute({ page: 3, pageSize: 10 });
 
-    expect(repository.calls).toEqual([{ limit: 10, offset: 20 }]);
+    expect(repository.calls).toEqual([{ filters: {}, sort: 'newest', limit: 10, offset: 20 }]);
     expect(result).toMatchObject({ page: 3, pageSize: 10, total: 25, totalPages: 3 });
   });
 
@@ -62,5 +66,33 @@ describe('ListProducts', () => {
 
     expect(result.items).toEqual([]);
     expect(result.totalPages).toBe(0);
+  });
+
+  it('forwards filters, sort, and converted price bounds to the repository', async () => {
+    const repository = new StubProductRepository({ items: [], total: 0 });
+
+    await new ListProducts(repository).execute({
+      q: 'pixel',
+      brand: 'Google',
+      minPrice: 49.99,
+      maxPrice: 100,
+      sort: 'price_desc',
+      page: 2,
+      pageSize: 5,
+    });
+
+    expect(repository.calls).toEqual([
+      {
+        filters: {
+          q: 'pixel',
+          brand: 'Google',
+          minPriceCents: 4999,
+          maxPriceCents: 10000,
+        },
+        sort: 'price_desc',
+        limit: 5,
+        offset: 5,
+      },
+    ]);
   });
 });

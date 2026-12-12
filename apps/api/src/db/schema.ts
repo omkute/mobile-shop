@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import type { ProductSpecs, ProductStatus } from '../domain/product';
 
 export const products = pgTable(
@@ -24,5 +24,20 @@ export const products = pgTable(
     check('products_stock_non_negative', sql`${table.stock} >= 0`),
     check('products_currency_inr', sql`${table.currency} = 'INR'`),
     check('products_status_valid', sql`${table.status} in ('DRAFT', 'ACTIVE', 'ARCHIVED')`),
+    index('products_active_created_at_idx')
+      .on(table.createdAt.desc(), table.id.desc())
+      .where(sql`${table.status} = 'ACTIVE'`),
+    index('products_active_price_id_idx')
+      .on(table.priceCents, table.id)
+      .where(sql`${table.status} = 'ACTIVE'`),
+    index('products_active_brand_lower_idx')
+      .on(sql`lower(${table.brand})`)
+      .where(sql`${table.status} = 'ACTIVE'`),
+    index('products_active_brand_trgm_idx')
+      .using('gin', sql`lower(${table.brand}) gin_trgm_ops`)
+      .where(sql`${table.status} = 'ACTIVE'`),
+    index('products_active_model_trgm_idx')
+      .using('gin', sql`lower(${table.model}) gin_trgm_ops`)
+      .where(sql`${table.status} = 'ACTIVE'`),
   ],
 );

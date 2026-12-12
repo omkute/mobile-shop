@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchProductList } from '../../lib/api';
+import { fetchProductList, type ProductListParams } from '../../lib/api';
 
-export function useProducts() {
+export function useProducts(params: ProductListParams) {
   return useQuery({
-    queryKey: ['products', 'list'],
-    queryFn: ({ signal }) => fetchProductList(signal),
+    queryKey: ['products', 'list', params],
+    queryFn: ({ signal }) => fetchProductList(params, signal),
   });
 }
