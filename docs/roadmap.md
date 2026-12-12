@@ -1,0 +1,113 @@
+# Roadmap
+
+Each milestone is a **vertical slice** that ends with a green build, a small
+commit series, and something we can demo. We do not start the next milestone
+until the current one meets the Definition of Done in `requirements.md`.
+
+## M0 — Foundations ✅
+
+- [x] Product vision, scope, domain rules, user stories.
+- [x] Architecture decision record.
+- [x] Repository scaffold, tooling, formatting, linting.
+- [x] Local PostgreSQL via Docker Compose.
+- [x] CI workflow.
+- [x] README quickstart.
+
+**Exit:** a fresh clone can install, start the database, and run `npm run verify`.
+
+## M1 — Walking skeleton ✅
+
+- [x] Fail a repository test for "active products, newest first, paginated".
+- [x] Products table + migration + seed.
+- [x] `GET /api/products` use case, adapter, route, error envelope.
+- [x] React catalog page consuming the real API.
+- [x] Component test with MSW; API integration test with real PostgreSQL.
+
+**Exit:** browser shows seeded products fetched from PostgreSQL through the API.
+
+**Evidence:** 8 API tests (5 fast, 3 real-PostgreSQL), 7 web tests, typecheck,
+lint, and production builds green. Integration tests were observed red before
+the migration was applied, then green after it. CI runs the same gates.
+
+## M2 — Catalog (next)
+
+- [ ] Product detail by slug.
+- [ ] Search (`q`), brand filter, price range, sorting.
+- [ ] Pagination UI and empty states.
+- [ ] Performance index migration; explain plan check.
+- [ ] API contract tests for invalid queries.
+
+**Exit:** catalog can be explored entirely by mouse and keyboard.
+
+## M2 — Catalog
+
+- [ ] Product detail by slug.
+- [ ] Search (`q`), brand filter, price range, sorting.
+- [ ] Pagination UI and empty states.
+- [ ] Performance index migration; explain plan check.
+- [ ] API contract tests for invalid queries.
+
+**Exit:** catalog can be explored entirely by mouse and keyboard.
+
+## M3 — Accounts
+
+- [ ] `users` table, scrypt password hasher, JWT session.
+- [ ] Register/login/logout/me endpoints with cookie + origin checks.
+- [ ] Route guards, auth context, login/register pages.
+- [ ] Rate limiting on auth endpoints.
+- [ ] Tests: hashing, timing-safe login, 401/403, validation.
+
+**Exit:** customer can stay signed in across refreshes; admin routes reject customers.
+
+## M4 — Cart
+
+- [ ] `carts`, `cart_items` tables with constraints.
+- [ ] Add/update/remove/list use cases with stock validation.
+- [ ] Cart page, quantity stepper, optimistic updates with rollback.
+- [ ] Tests: stock limits, duplicate adds, totals, isolation between users.
+
+**Exit:** two users cannot see each other's carts; totals always match server data.
+
+## M5 — Checkout & orders
+
+- [ ] `orders`, `order_items` tables; order number generation.
+- [ ] Transactional checkout with conditional stock decrement and snapshot.
+- [ ] Order state machine with cancellation/restock.
+- [ ] Order history and detail pages.
+- [ ] Concurrency integration test: two simultaneous checkouts, only one wins.
+
+**Exit:** stock never goes negative under parallel load; history survives catalog edits.
+
+## M6 — Admin
+
+- [ ] Product create/edit/archive + validation.
+- [ ] Admin order list, filters, transitions.
+- [ ] Dashboard counts.
+- [ ] Admin UI with role-guarded routes.
+
+**Exit:** an admin can run the store end-to-end without touching SQL.
+
+## M7 — Hardening & delivery
+
+- [ ] Playwright critical-path E2E + axe accessibility checks.
+- [ ] Security headers, request ids, structured logs, graceful shutdown.
+- [ ] Dockerfiles + compose production profile.
+- [ ] CI: Postgres service, tests, build, artifacts.
+- [ ] README architecture diagram, API docs, demo script.
+- [ ] Seed script with realistic data; performance check at 10k products.
+
+**Exit:** one command runs the full stack; CI is green; the demo script works twice
+in a row from a clean database.
+
+## XP practices we deliberately exercise
+
+| Practice                | How                                                             |
+| ----------------------- | --------------------------------------------------------------- |
+| Test-Driven Development | Red → green → refactor for every behaviour.                     |
+| Pair programming        | Driver/navigator between the apprentice and the AI mentor.      |
+| Small releases          | One thin vertical slice per milestone; deployable at all times. |
+| Continuous integration  | Every push runs typecheck, lint, tests, build.                  |
+| Refactoring             | Boy-scout rule on every change; no "cleanup sprint".            |
+| Simple design           | No abstraction until a second use case demands it.              |
+| Sustainable pace        | Small increments; no heroic all-nighters.                       |
+| Collective ownership    | Code is reviewed against the requirements, not the author.      |
