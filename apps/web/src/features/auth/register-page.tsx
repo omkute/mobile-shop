@@ -21,7 +21,8 @@ function validate(values: RegisterInput): FieldErrors {
   else if (email.length > 254) errors.email = 'Email must be at most 254 characters.';
 
   if (values.password.length < 10) errors.password = 'Password must be at least 10 characters.';
-  else if (values.password.length > 128) errors.password = 'Password must be at most 128 characters.';
+  else if (values.password.length > 128)
+    errors.password = 'Password must be at most 128 characters.';
 
   return errors;
 }
@@ -106,7 +107,9 @@ export function RegisterPage() {
             maxLength={254}
             required
             value={values.email}
-            onChange={(event) => setValues((current) => ({ ...current, email: event.target.value }))}
+            onChange={(event) =>
+              setValues((current) => ({ ...current, email: event.target.value }))
+            }
             disabled={isSubmitting}
             aria-invalid={fieldErrors.email ? true : undefined}
             aria-describedby={fieldErrors.email ? 'register-email-error' : undefined}
@@ -129,7 +132,9 @@ export function RegisterPage() {
             maxLength={128}
             required
             value={values.password}
-            onChange={(event) => setValues((current) => ({ ...current, password: event.target.value }))}
+            onChange={(event) =>
+              setValues((current) => ({ ...current, password: event.target.value }))
+            }
             disabled={isSubmitting}
             aria-invalid={fieldErrors.password ? true : undefined}
             aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}

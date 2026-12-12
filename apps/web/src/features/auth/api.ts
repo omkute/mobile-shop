@@ -1,4 +1,9 @@
-import { authUserSchema, registerInputSchema, type AuthUser, type RegisterInput } from '@volt/contracts';
+import {
+  authUserSchema,
+  registerInputSchema,
+  type AuthUser,
+  type RegisterInput,
+} from '@volt/contracts';
 
 export class ApiError extends Error {
   constructor(

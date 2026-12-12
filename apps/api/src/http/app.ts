@@ -31,10 +31,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use('/api/products', createProductRoutes({ products }));
 
   if (users && passwordHasher && sessionTokens) {
-    app.use(
-      '/api/auth',
-      createAuthRoutes({ users, passwordHasher, sessionTokens, cookieSecure }),
-    );
+    app.use('/api/auth', createAuthRoutes({ users, passwordHasher, sessionTokens, cookieSecure }));
   }
 
   app.use(notFoundHandler);
