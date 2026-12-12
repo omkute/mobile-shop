@@ -8,11 +8,13 @@ import { ScryptPasswordHasher } from '../../src/infrastructure/security/scrypt-p
 import { createTestContext } from '../helpers/test-context';
 
 const context = createTestContext();
+const sessions = new JoseSessionTokenIssuer('test-secret-that-is-at-least-32-characters!!');
 const app = createApp({
   products: new DrizzleProductRepository(context.db),
   users: new DrizzleUserRepository(context.db),
   passwordHasher: new ScryptPasswordHasher(),
-  sessionTokens: new JoseSessionTokenIssuer('test-secret-that-is-at-least-32-characters!!'),
+  sessionTokens: sessions,
+  sessionVerifier: sessions,
   cookieSecure: false,
 });
 

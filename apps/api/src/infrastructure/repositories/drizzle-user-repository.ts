@@ -22,6 +22,12 @@ function isUniqueViolation(error: unknown): boolean {
 export class DrizzleUserRepository implements UserRepository {
   constructor(private readonly db: Database) {}
 
+  async findById(id: string): Promise<User | null> {
+    const [row] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    if (!row) return null;
+    return this.toUser(row);
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     const [row] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
     if (!row) return null;

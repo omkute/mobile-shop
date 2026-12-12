@@ -17,6 +17,7 @@ const app = createApp({
   users: new DrizzleUserRepository(context.db),
   passwordHasher: hasher,
   sessionTokens: tokens,
+  sessionVerifier: tokens,
   cookieSecure: false,
 });
 
@@ -26,6 +27,7 @@ const secureApp = createApp({
   users: new DrizzleUserRepository(context.db),
   passwordHasher: hasher,
   sessionTokens: secureTokens,
+  sessionVerifier: secureTokens,
   cookieSecure: true,
 });
 

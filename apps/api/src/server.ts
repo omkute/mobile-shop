@@ -8,13 +8,16 @@ import { createApp } from './http/app';
 
 const config = loadConfig();
 const { db, pool } = createDb(config.databaseUrl);
+const sessions = new JoseSessionTokenIssuer(config.jwtSecret);
 
 const app = createApp({
   products: new DrizzleProductRepository(db),
   users: new DrizzleUserRepository(db),
   passwordHasher: new ScryptPasswordHasher(),
-  sessionTokens: new JoseSessionTokenIssuer(config.jwtSecret),
+  sessionTokens: sessions,
+  sessionVerifier: sessions,
   cookieSecure: config.nodeEnv === 'production',
+  allowedOrigins: [config.webOrigin],
 });
 
 const server = app.listen(config.port, () => {

@@ -7,6 +7,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   DATABASE_URL: z.string().min(1).default('postgresql://volt:volt@localhost:5433/volt'),
   JWT_SECRET: z.string().min(32).optional(),
+  WEB_ORIGIN: z.string().url().default('http://localhost:3002'),
 });
 
 export interface Config {
@@ -14,6 +15,7 @@ export interface Config {
   port: number;
   databaseUrl: string;
   jwtSecret: string;
+  webOrigin: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -35,5 +37,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port: parsed.PORT,
     databaseUrl: parsed.DATABASE_URL,
     jwtSecret,
+    webOrigin: parsed.WEB_ORIGIN,
   };
 }

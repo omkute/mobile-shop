@@ -16,6 +16,9 @@ const noProducts: ProductRepository = {
 };
 
 const noUsers: UserRepository = {
+  async findById() {
+    return null;
+  },
   async findByEmail() {
     return null;
   },
@@ -44,6 +47,11 @@ const app = createApp({
   users: noUsers,
   passwordHasher: noPasswordHasher,
   sessionTokens: noSessionTokens,
+  sessionVerifier: {
+    async verify() {
+      return null;
+    },
+  },
 });
 
 describe('app plumbing', () => {

@@ -9,6 +9,10 @@ import type { User } from '../../src/domain/user';
 class FakeUserRepository implements UserRepository {
   readonly users: User[] = [];
 
+  async findById(id: string): Promise<User | null> {
+    return this.users.find((user) => user.id === id) ?? null;
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     return this.users.find((user) => user.email === email) ?? null;
   }

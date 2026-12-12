@@ -12,11 +12,13 @@ import { createTestContext } from '../helpers/test-context';
 const JWT_SECRET = 'test-secret-that-is-at-least-32-characters!!';
 const context = createTestContext();
 const hasher = new ScryptPasswordHasher();
+const sessions = new JoseSessionTokenIssuer(JWT_SECRET);
 const app = createApp({
   products: new DrizzleProductRepository(context.db),
   users: new DrizzleUserRepository(context.db),
   passwordHasher: hasher,
-  sessionTokens: new JoseSessionTokenIssuer(JWT_SECRET),
+  sessionTokens: sessions,
+  sessionVerifier: sessions,
   cookieSecure: false,
 });
 
@@ -24,7 +26,8 @@ const secureApp = createApp({
   products: new DrizzleProductRepository(context.db),
   users: new DrizzleUserRepository(context.db),
   passwordHasher: hasher,
-  sessionTokens: new JoseSessionTokenIssuer(JWT_SECRET),
+  sessionTokens: sessions,
+  sessionVerifier: sessions,
   cookieSecure: true,
 });
 
