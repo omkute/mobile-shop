@@ -45,3 +45,6 @@ export async function register(input: RegisterInput): Promise<AuthUser> {
 
   return authUserSchema.parse(await response.json());
 }
+
+export const registerUser = register;
+export const registerCustomer = register;

@@ -68,3 +68,5 @@ export async function fetchProductDetail(
 
   return productSummarySchema.parse(await response.json());
 }
+
+export { register, registerUser, registerCustomer } from '../features/auth/api';
