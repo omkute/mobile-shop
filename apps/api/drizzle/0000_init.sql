@@ -1,0 +1,20 @@
+CREATE TABLE "products" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"slug" text NOT NULL,
+	"brand" text NOT NULL,
+	"model" text NOT NULL,
+	"description" text NOT NULL,
+	"price_cents" integer NOT NULL,
+	"currency" text DEFAULT 'INR' NOT NULL,
+	"stock" integer DEFAULT 0 NOT NULL,
+	"image_url" text NOT NULL,
+	"specs" jsonb NOT NULL,
+	"status" text DEFAULT 'ACTIVE' NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "products_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "products_price_cents_non_negative" CHECK ("products"."price_cents" >= 0),
+	CONSTRAINT "products_stock_non_negative" CHECK ("products"."stock" >= 0),
+	CONSTRAINT "products_currency_inr" CHECK ("products"."currency" = 'INR'),
+	CONSTRAINT "products_status_valid" CHECK ("products"."status" in ('DRAFT', 'ACTIVE', 'ARCHIVED'))
+);
