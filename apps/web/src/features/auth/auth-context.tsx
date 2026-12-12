@@ -1,0 +1,28 @@
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import type { AuthUser, RegisterInput } from '@volt/contracts';
+import { register as registerRequest } from './api';
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  register: (input: RegisterInput) => Promise<AuthUser>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  async function register(input: RegisterInput): Promise<AuthUser> {
+    const registered = await registerRequest(input);
+    setUser(registered);
+    return registered;
+  }
+
+  return <AuthContext.Provider value={{ user, register }}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
+  return context;
+}
