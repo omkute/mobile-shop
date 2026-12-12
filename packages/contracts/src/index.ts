@@ -19,3 +19,13 @@ export {
   type LoginInput,
   type RegisterInput,
 } from './auth';
+export {
+  cartAddItemInputSchema,
+  cartItemSchema,
+  cartSchema,
+  cartUpdateItemInputSchema,
+  type Cart,
+  type CartAddItemInput,
+  type CartItem,
+  type CartUpdateItemInput,
+} from './cart';
