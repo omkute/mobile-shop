@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eceee6"/>
+      <stop offset="1" stop-color="#cfd4c7"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bcc4b4"/>
+      <stop offset=".5" stop-color="#7b8772"/>
+      <stop offset="1" stop-color="#c3cab9"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#697a63"/>
+      <stop offset=".55" stop-color="#36452f"/>
+      <stop offset="1" stop-color="#161d12"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="720" fill="url(#bg)"/>
+  <circle cx="86" cy="640" r="160" fill="#ffffff" opacity=".28"/>
+  <circle cx="512" cy="112" r="146" fill="#ffffff" opacity=".33"/>
+  <g transform="translate(154 78) rotate(5 146 274)">
+    <rect width="292" height="566" rx="48" fill="url(#body)"/>
+    <rect x="10" y="10" width="272" height="546" rx="40" fill="#12150f"/>
+    <rect x="20" y="20" width="252" height="526" rx="32" fill="url(#screen)"/>
+    <circle cx="146" cy="50" r="9" fill="#12150f"/>
+    <circle cx="146" cy="50" r="3.2" fill="#a6b39b"/>
+    <path d="M30 410C88 340 132 452 244 338" fill="none" stroke="#d8e6ce" stroke-width="42" opacity=".12"/>
+    <path d="M30 450C88 380 132 492 244 378" fill="none" stroke="#d8e6ce" stroke-width="4" opacity=".2"/>
+    <rect x="58" y="112" width="100" height="42" rx="21" fill="#ffffff" opacity=".06"/>
+    <circle cx="230" cy="132" r="20" fill="#ffffff" opacity=".07"/>
+  </g>
+</svg>
