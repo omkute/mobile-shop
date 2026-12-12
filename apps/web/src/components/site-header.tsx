@@ -1,4 +1,9 @@
+import { Link } from 'react-router';
+import { useAuth } from '../features/auth/auth-context';
+
 export function SiteHeader() {
+  const { user } = useAuth();
+
   return (
     <header className="site-header">
       <div className="site-header__inner">
@@ -11,6 +16,13 @@ export function SiteHeader() {
         <nav className="site-nav" aria-label="Main">
           <a href="#shop">Shop</a>
           <a href="#why-volt">Why Volt</a>
+          {user ? (
+            <span className="site-header__account" aria-label="Signed in account">
+              {user.name}
+            </span>
+          ) : (
+            <Link to="/register">Register</Link>
+          )}
         </nav>
         <p className="site-header__note">Crafted in India</p>
       </div>

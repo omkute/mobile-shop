@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router';
 import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
+import { AuthProvider } from './features/auth/auth-context';
+import { RegisterPage } from './features/auth/register-page';
 import { CatalogSection } from './features/catalog/catalog-section';
 import { Hero, TrustStrip } from './features/catalog/hero';
 import { ProductDetailPage } from './features/catalog/product-detail-page';
@@ -18,7 +20,7 @@ function CatalogPage() {
 
 export function App() {
   return (
-    <>
+    <AuthProvider>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -26,11 +28,12 @@ export function App() {
       <main id="main">
         <Routes>
           <Route path="/" element={<CatalogPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="/products/:slug" element={<ProductDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <SiteFooter />
-    </>
+    </AuthProvider>
   );
 }

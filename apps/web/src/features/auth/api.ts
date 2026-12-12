@@ -1,4 +1,4 @@
-import type { AuthUser, RegisterInput } from '@volt/contracts';
+import { authUserSchema, registerInputSchema, type AuthUser, type RegisterInput } from '@volt/contracts';
 
 export class ApiError extends Error {
   constructor(
@@ -11,6 +11,32 @@ export class ApiError extends Error {
   }
 }
 
-export async function register(_input: RegisterInput): Promise<AuthUser> {
-  throw new Error('not implemented');
+export async function register(input: RegisterInput): Promise<AuthUser> {
+  const payload = registerInputSchema.parse({
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
+    password: input.password,
+  });
+
+  const response = await fetch('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let code = 'UNKNOWN_ERROR';
+    let message = 'Registration failed. Please try again.';
+    try {
+      const body = (await response.json()) as { error?: { code?: string; message?: string } };
+      if (body.error?.code) code = body.error.code;
+      if (body.error?.message) message = body.error.message;
+    } catch {
+      // Keep the fallback message for non-JSON responses.
+    }
+    throw new ApiError(response.status, code, message);
+  }
+
+  return authUserSchema.parse(await response.json());
 }
