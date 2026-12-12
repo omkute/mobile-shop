@@ -7,6 +7,7 @@ import type { UserRepository } from '../../application/ports/user-repository';
 import { LoginUser } from '../../application/use-cases/login-user';
 import { RegisterUser } from '../../application/use-cases/register-user';
 import { AppError } from '../errors';
+import { createRateLimiter } from '../rate-limit';
 import { setSessionCookie } from '../session-cookie';
 
 export interface AuthRoutesDependencies {
@@ -25,8 +26,9 @@ export function createAuthRoutes({
   const router = Router();
   const registerUser = new RegisterUser(users, passwordHasher, sessionTokens);
   const loginUser = new LoginUser(users, passwordHasher, sessionTokens);
+  const authRateLimit = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 });
 
-  router.post('/register', async (req, res) => {
+  router.post('/register', authRateLimit, async (req, res) => {
     const input = registerInputSchema.parse(req.body);
     let result;
     try {
@@ -42,7 +44,7 @@ export function createAuthRoutes({
     res.status(201).json(result.user);
   });
 
-  router.post('/login', async (req, res) => {
+  router.post('/login', authRateLimit, async (req, res) => {
     const input = loginInputSchema.parse(req.body);
     let result;
     try {
