@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
 import { AuthProvider } from './features/auth/auth-context';
+import { LoginPage } from './features/auth/login-page';
 import { RegisterPage } from './features/auth/register-page';
 import { CatalogSection } from './features/catalog/catalog-section';
 import { Hero, TrustStrip } from './features/catalog/hero';
@@ -28,6 +29,7 @@ export function App() {
       <main id="main">
         <Routes>
           <Route path="/" element={<CatalogPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/products/:slug" element={<ProductDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />

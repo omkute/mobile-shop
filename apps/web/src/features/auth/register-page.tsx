@@ -10,7 +10,7 @@ interface FieldErrors {
 }
 
 export function RegisterPage() {
-  const { user, register, registerMutation } = useAuth();
+  const { user, register, isRegistering } = useAuth();
   const [values, setValues] = useState<RegisterInput>({ name: '', email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export function RegisterPage() {
             required
             value={values.name}
             onChange={(event) => setValues((current) => ({ ...current, name: event.target.value }))}
-            disabled={registerMutation.isPending}
+            disabled={isRegistering}
             aria-invalid={fieldErrors.name ? true : undefined}
             aria-describedby={fieldErrors.name ? 'register-name-error' : undefined}
           />
@@ -98,7 +98,7 @@ export function RegisterPage() {
             onChange={(event) =>
               setValues((current) => ({ ...current, email: event.target.value }))
             }
-            disabled={registerMutation.isPending}
+            disabled={isRegistering}
             aria-invalid={fieldErrors.email ? true : undefined}
             aria-describedby={fieldErrors.email ? 'register-email-error' : undefined}
           />
@@ -123,7 +123,7 @@ export function RegisterPage() {
             onChange={(event) =>
               setValues((current) => ({ ...current, password: event.target.value }))
             }
-            disabled={registerMutation.isPending}
+            disabled={isRegistering}
             aria-invalid={fieldErrors.password ? true : undefined}
             aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}
           />
@@ -140,11 +140,7 @@ export function RegisterPage() {
           </p>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={registerMutation.isPending}
-          aria-busy={registerMutation.isPending}
-        >
+        <button type="submit" disabled={isRegistering} aria-busy={isRegistering}>
           Create account
         </button>
       </form>

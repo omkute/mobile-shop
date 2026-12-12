@@ -21,7 +21,10 @@ export function SiteHeader() {
               {user.name}
             </span>
           ) : (
-            <Link to="/register">Register</Link>
+            <>
+              <Link to="/login">Sign in</Link>
+              <Link to="/register">Register</Link>
+            </>
           )}
         </nav>
         <p className="site-header__note">Crafted in India</p>

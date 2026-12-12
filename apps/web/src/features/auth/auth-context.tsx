@@ -1,12 +1,14 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { useMutation, type UseMutationResult } from '@tanstack/react-query';
-import type { AuthUser, RegisterInput } from '@volt/contracts';
-import { register as registerRequest } from './api';
+import { useMutation } from '@tanstack/react-query';
+import type { AuthUser, LoginInput, RegisterInput } from '@volt/contracts';
+import { login as loginRequest, register as registerRequest } from './api';
 
 interface AuthContextValue {
   user: AuthUser | null;
   register: (input: RegisterInput) => Promise<AuthUser>;
-  registerMutation: UseMutationResult<AuthUser, Error, RegisterInput>;
+  login: (input: LoginInput) => Promise<AuthUser>;
+  isRegistering: boolean;
+  isLoggingIn: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -14,9 +16,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
 
-  const registerMutation = useMutation({
-    mutationFn: registerRequest,
-  });
+  const registerMutation = useMutation({ mutationFn: registerRequest });
+  const loginMutation = useMutation({ mutationFn: loginRequest });
 
   async function register(input: RegisterInput): Promise<AuthUser> {
     const registered = await registerMutation.mutateAsync(input);
@@ -24,8 +25,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return registered;
   }
 
+  async function login(input: LoginInput): Promise<AuthUser> {
+    const signedIn = await loginMutation.mutateAsync(input);
+    setUser(signedIn);
+    return signedIn;
+  }
+
   return (
-    <AuthContext.Provider value={{ user, register, registerMutation }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        register,
+        login,
+        isRegistering: registerMutation.isPending,
+        isLoggingIn: loginMutation.isPending,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
