@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { registerInputSchema, type RegisterInput } from '@volt/contracts';
+import { ApiError } from '../../lib/api';
 import { useAuth } from './auth-context';
 
 interface FieldErrors {
@@ -35,13 +36,16 @@ export function RegisterPage() {
     try {
       await register(parsed.data);
     } catch (error) {
-      const apiError = error as { code?: string; message?: string };
-      if (apiError.code === 'EMAIL_TAKEN') {
-        setFormError('That email is already taken.');
-      } else if (apiError.code === 'VALIDATION_ERROR') {
-        setFormError('Please check your details and try again.');
+      if (error instanceof ApiError) {
+        if (error.code === 'EMAIL_TAKEN') {
+          setFormError('That email is already taken.');
+        } else if (error.code === 'VALIDATION_ERROR') {
+          setFormError('Please check your details and try again.');
+        } else {
+          setFormError(error.message);
+        }
       } else {
-        setFormError(apiError.message ?? 'Registration failed. Please try again.');
+        setFormError('Registration failed. Please try again.');
       }
     }
   }
