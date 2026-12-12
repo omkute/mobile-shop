@@ -5,7 +5,7 @@ import {
   type RegisterInput,
 } from '@volt/contracts';
 
-import { ApiError, parseApiError } from '../../lib/api';
+import { parseApiError } from '../../lib/api';
 
 export async function register(input: RegisterInput): Promise<AuthUser> {
   const payload = registerInputSchema.parse({
