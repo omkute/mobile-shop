@@ -19,4 +19,17 @@ describe('ScryptPasswordHasher', () => {
     await expect(hasher.verify('password123', hash)).resolves.toBe(true);
     await expect(hasher.verify('wrong-password', hash)).resolves.toBe(false);
   });
+
+  it('rejects malformed and unsupported hashes', async () => {
+    const hasher = new ScryptPasswordHasher();
+
+    await expect(hasher.verify('password123', 'not-a-hash')).resolves.toBe(false);
+    await expect(hasher.verify('password123', 'scrypt:v1:1:8:1:AAAA:BBBB')).resolves.toBe(false);
+    await expect(
+      hasher.verify(
+        'password123',
+        'scrypt:v1:999999:8:1:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      ),
+    ).resolves.toBe(false);
+  });
 });

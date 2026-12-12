@@ -1,6 +1,9 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import type { PasswordHasher } from '../../src/application/ports/password-hasher';
 import type { ProductRepository } from '../../src/application/ports/product-repository';
+import type { SessionTokenIssuer } from '../../src/application/ports/session-token';
+import type { UserRepository } from '../../src/application/ports/user-repository';
 import { createApp } from '../../src/http/app';
 
 const noProducts: ProductRepository = {
@@ -12,7 +15,36 @@ const noProducts: ProductRepository = {
   },
 };
 
-const app = createApp({ products: noProducts });
+const noUsers: UserRepository = {
+  async findByEmail() {
+    return null;
+  },
+  async create() {
+    throw new Error('not implemented');
+  },
+};
+
+const noPasswordHasher: PasswordHasher = {
+  async hash() {
+    return '';
+  },
+  async verify() {
+    return false;
+  },
+};
+
+const noSessionTokens: SessionTokenIssuer = {
+  async issue() {
+    return '';
+  },
+};
+
+const app = createApp({
+  products: noProducts,
+  users: noUsers,
+  passwordHasher: noPasswordHasher,
+  sessionTokens: noSessionTokens,
+});
 
 describe('app plumbing', () => {
   it('reports health without touching the database', async () => {

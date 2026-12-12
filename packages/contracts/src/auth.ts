@@ -10,9 +10,22 @@ export const authUserSchema = z.object({
 });
 
 export const registerInputSchema = z.object({
-  name: z.string().trim().min(1).max(100),
-  email: z.string().trim().toLowerCase().email().max(254),
-  password: z.string().min(10).max(128),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Name is required.')
+    .max(100, 'Name must be at most 100 characters.'),
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Email is required.')
+    .toLowerCase()
+    .email('Enter a valid email address.')
+    .max(254, 'Email must be at most 254 characters.'),
+  password: z
+    .string()
+    .min(10, 'Password must be at least 10 characters.')
+    .max(128, 'Password must be at most 128 characters.'),
 });
 
 export type AuthRole = z.infer<typeof authRoleSchema>;

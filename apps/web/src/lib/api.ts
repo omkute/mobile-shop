@@ -8,11 +8,25 @@ import {
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
+    public readonly code: string,
     message: string,
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+export async function parseApiError(response: Response): Promise<ApiError> {
+  let code = 'UNKNOWN_ERROR';
+  let message = 'Request failed. Please try again.';
+  try {
+    const body = (await response.json()) as { error?: { code?: string; message?: string } };
+    if (body.error?.code) code = body.error.code;
+    if (body.error?.message) message = body.error.message;
+  } catch {
+    // Keep the fallback for non-JSON responses.
+  }
+  return new ApiError(response.status, code, message);
 }
 
 export interface ProductListParams {
@@ -47,7 +61,11 @@ export async function fetchProductList(
   });
 
   if (!response.ok) {
-    throw new ApiError(response.status, 'The catalog is taking a moment. Please try again.');
+    throw new ApiError(
+      response.status,
+      'CATALOG_ERROR',
+      'The catalog is taking a moment. Please try again.',
+    );
   }
 
   return productListSchema.parse(await response.json());
@@ -63,10 +81,12 @@ export async function fetchProductDetail(
   });
 
   if (!response.ok) {
-    throw new ApiError(response.status, 'We could not load this phone. Please try again.');
+    throw new ApiError(
+      response.status,
+      'PRODUCT_ERROR',
+      'We could not load this phone. Please try again.',
+    );
   }
 
   return productSummarySchema.parse(await response.json());
 }
-
-export { register, registerUser, registerCustomer } from '../features/auth/api';

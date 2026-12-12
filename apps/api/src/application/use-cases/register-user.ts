@@ -27,13 +27,7 @@ export class RegisterUser {
 
     const passwordHash = await this.hasher.hash(password);
 
-    let created;
-    try {
-      created = await this.users.create({ name, email, passwordHash, role: 'CUSTOMER' });
-    } catch (error) {
-      if (error instanceof EmailAlreadyTakenError) throw error;
-      throw error;
-    }
+    const created = await this.users.create({ name, email, passwordHash, role: 'CUSTOMER' });
 
     const token = await this.tokens.issue({ id: created.id, role: created.role });
 

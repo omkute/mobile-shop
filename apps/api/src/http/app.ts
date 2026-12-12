@@ -10,14 +10,14 @@ import { createProductRoutes } from './routes/products';
 
 export interface AppDependencies {
   products: ProductRepository;
-  users?: UserRepository;
-  passwordHasher?: PasswordHasher;
-  sessionTokens?: SessionTokenIssuer;
+  users: UserRepository;
+  passwordHasher: PasswordHasher;
+  sessionTokens: SessionTokenIssuer;
   cookieSecure?: boolean;
 }
 
 export function createApp(deps: AppDependencies): Express {
-  const { products, users, passwordHasher, sessionTokens, cookieSecure } = deps;
+  const { products, users, passwordHasher, sessionTokens, cookieSecure = false } = deps;
   const app = express();
 
   app.disable('x-powered-by');
@@ -30,9 +30,7 @@ export function createApp(deps: AppDependencies): Express {
 
   app.use('/api/products', createProductRoutes({ products }));
 
-  if (users && passwordHasher && sessionTokens) {
-    app.use('/api/auth', createAuthRoutes({ users, passwordHasher, sessionTokens, cookieSecure }));
-  }
+  app.use('/api/auth', createAuthRoutes({ users, passwordHasher, sessionTokens, cookieSecure }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { RegisterInput } from '@volt/contracts';
-import { ApiError } from './api';
+import { registerInputSchema, type RegisterInput } from '@volt/contracts';
 import { useAuth } from './auth-context';
 
 interface FieldErrors {
@@ -9,56 +8,41 @@ interface FieldErrors {
   password?: string;
 }
 
-function validate(values: RegisterInput): FieldErrors {
-  const errors: FieldErrors = {};
-  const name = values.name.trim();
-  if (name.length === 0) errors.name = 'Name is required.';
-  else if (name.length > 100) errors.name = 'Name must be at most 100 characters.';
-
-  const email = values.email.trim();
-  if (email.length === 0) errors.email = 'Email is required.';
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
-  else if (email.length > 254) errors.email = 'Email must be at most 254 characters.';
-
-  if (values.password.length < 10) errors.password = 'Password must be at least 10 characters.';
-  else if (values.password.length > 128)
-    errors.password = 'Password must be at most 128 characters.';
-
-  return errors;
-}
-
 export function RegisterPage() {
-  const { user, register } = useAuth();
+  const { user, register, registerMutation } = useAuth();
   const [values, setValues] = useState<RegisterInput>({ name: '', email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
+    setFieldErrors({});
 
-    const errors = validate(values);
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
-
-    setIsSubmitting(true);
-    try {
-      await register(values);
-    } catch (error) {
-      if (error instanceof ApiError) {
-        if (error.code === 'EMAIL_TAKEN') {
-          setFormError('That email is already taken.');
-        } else if (error.code === 'VALIDATION_ERROR') {
-          setFormError('Please check your details and try again.');
-        } else {
-          setFormError(error.message);
+    const parsed = registerInputSchema.safeParse(values);
+    if (!parsed.success) {
+      const nextErrors: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (field === 'name' || field === 'email' || field === 'password') {
+          if (!nextErrors[field]) nextErrors[field] = issue.message;
         }
-      } else {
-        setFormError('Registration failed. Please try again.');
       }
-    } finally {
-      setIsSubmitting(false);
+      setFieldErrors(nextErrors);
+      return;
+    }
+
+    try {
+      await register(parsed.data);
+    } catch (error) {
+      const apiError = error as { code?: string; message?: string };
+      if (apiError.code === 'EMAIL_TAKEN') {
+        setFormError('That email is already taken.');
+      } else if (apiError.code === 'VALIDATION_ERROR') {
+        setFormError('Please check your details and try again.');
+      } else {
+        setFormError(apiError.message ?? 'Registration failed. Please try again.');
+      }
     }
   }
 
@@ -86,7 +70,7 @@ export function RegisterPage() {
             required
             value={values.name}
             onChange={(event) => setValues((current) => ({ ...current, name: event.target.value }))}
-            disabled={isSubmitting}
+            disabled={registerMutation.isPending}
             aria-invalid={fieldErrors.name ? true : undefined}
             aria-describedby={fieldErrors.name ? 'register-name-error' : undefined}
           />
@@ -110,7 +94,7 @@ export function RegisterPage() {
             onChange={(event) =>
               setValues((current) => ({ ...current, email: event.target.value }))
             }
-            disabled={isSubmitting}
+            disabled={registerMutation.isPending}
             aria-invalid={fieldErrors.email ? true : undefined}
             aria-describedby={fieldErrors.email ? 'register-email-error' : undefined}
           />
@@ -135,7 +119,7 @@ export function RegisterPage() {
             onChange={(event) =>
               setValues((current) => ({ ...current, password: event.target.value }))
             }
-            disabled={isSubmitting}
+            disabled={registerMutation.isPending}
             aria-invalid={fieldErrors.password ? true : undefined}
             aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}
           />
@@ -152,7 +136,11 @@ export function RegisterPage() {
           </p>
         ) : null}
 
-        <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
+        <button
+          type="submit"
+          disabled={registerMutation.isPending}
+          aria-busy={registerMutation.isPending}
+        >
           Create account
         </button>
       </form>

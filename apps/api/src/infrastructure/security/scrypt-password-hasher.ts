@@ -15,9 +15,11 @@ interface ParsedHash {
   hash: Buffer;
 }
 
+const MAXMEM = 32 * 1024 * 1024;
+
 function derive(password: string, salt: Buffer, n: number, r: number, p: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    scrypt(password, salt, KEY_LENGTH, { N: n, r, p, maxmem: 128 * n * r * 2 }, (error, key) => {
+    scrypt(password, salt, KEY_LENGTH, { N: n, r, p, maxmem: MAXMEM }, (error, key) => {
       if (error) reject(error);
       else resolve(key);
     });
@@ -31,7 +33,7 @@ function parse(stored: string): ParsedHash | null {
   const n = Number(parts[2]);
   const r = Number(parts[3]);
   const p = Number(parts[4]);
-  if (!Number.isInteger(n) || !Number.isInteger(r) || !Number.isInteger(p)) return null;
+  if (n !== N || r !== R || p !== P) return null;
 
   try {
     const salt = Buffer.from(parts[5]!, 'base64');
