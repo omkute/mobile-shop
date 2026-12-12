@@ -1,4 +1,4 @@
-import { useAuth } from './auth-context';
+import { useAuth } from './use-auth';
 
 export function AccountPage() {
   const { user } = useAuth();

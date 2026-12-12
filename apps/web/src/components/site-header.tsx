@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useAuth } from '../features/auth/auth-context';
+import { useAuth } from '../features/auth/use-auth';
 
 export function SiteHeader() {
   const { user, logout, isLoggingOut } = useAuth();

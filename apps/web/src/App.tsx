@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router';
 import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
 import { AccountPage } from './features/auth/account-page';
-import { AuthProvider } from './features/auth/auth-context';
+import { AuthProvider } from './features/auth/auth-provider';
 import { LoginPage } from './features/auth/login-page';
 import { RegisterPage } from './features/auth/register-page';
 import { RequireAuth } from './features/auth/require-auth';

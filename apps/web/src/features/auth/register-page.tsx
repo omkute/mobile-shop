@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { registerInputSchema, type RegisterInput } from '@volt/contracts';
 import { ApiError } from '../../lib/api';
-import { useAuth } from './auth-context';
+import { useAuth } from './use-auth';
 
 interface FieldErrors {
   name?: string;

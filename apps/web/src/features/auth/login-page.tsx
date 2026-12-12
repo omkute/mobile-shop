@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { loginInputSchema, type LoginInput } from '@volt/contracts';
 import { ApiError } from '../../lib/api';
-import { useAuth } from './auth-context';
+import { useAuth } from './use-auth';
 
 interface FieldErrors {
   email?: string;

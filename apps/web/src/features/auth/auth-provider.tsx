@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AuthUser, LoginInput, RegisterInput } from '@volt/contracts';
 import {
@@ -7,21 +7,9 @@ import {
   logout as logoutRequest,
   register as registerRequest,
 } from './api';
+import { AuthContext } from './auth-context';
 
 const AUTH_QUERY_KEY = ['auth', 'me'] as const;
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  isHydrating: boolean;
-  register: (input: RegisterInput) => Promise<AuthUser>;
-  login: (input: LoginInput) => Promise<AuthUser>;
-  logout: () => Promise<void>;
-  isRegistering: boolean;
-  isLoggingIn: boolean;
-  isLoggingOut: boolean;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -74,10 +62,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within an AuthProvider');
-  return context;
 }
