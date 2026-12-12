@@ -12,8 +12,10 @@ export {
 export {
   authRoleSchema,
   authUserSchema,
+  loginInputSchema,
   registerInputSchema,
   type AuthRole,
   type AuthUser,
+  type LoginInput,
   type RegisterInput,
 } from './auth';
