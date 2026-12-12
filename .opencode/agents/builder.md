@@ -53,15 +53,19 @@ only agent that edits files.
 5. **Run the right tests as you go**, then the full gates before reporting:
    - Targeted: `npm run test -w @volt/api` or `npm run test -w @volt/web`.
    - Full: `npm run verify` (typecheck + lint + all tests + build).
+   - Format: `npm run format:check` (formatting is not part of `npm run verify`).
    - Database: `npm run db:up`, `npm run db:migrate`, `npm run db:migrate -w @volt/api -- ...`
      where relevant; integration tests use `volt_test`.
 6. **Never cheat the tests.** Do not delete, skip, weaken, or rewrite an
    assertion just to get green. Do not mock the behaviour under test. If a test
    is wrong, explain why and fix the test in a separate, explicit change.
-7. **Do not commit unless the spec explicitly asks.** The architect reviews
-   first. When asked to commit, use Conventional Commits
-   (`feat(api): ...`, `fix(web): ...`, `test: ...`, `docs: ...`, `chore: ...`)
-   and keep the commit focused on the spec.
+7. **Commits.** Do not commit unless the spec explicitly asks. When a spec
+   requests a TDD commit series, follow `docs/tdd-workflow.md`: create genuine
+   local commits as each red/green/refactor cycle happens (`test(...)`,
+   `feat(...)`/`fix(...)`, optional `refactor(...)`). Never fabricate or
+   reconstruct red commits after the fact, and never push or open a PR unless
+   the user explicitly requests it. When asked to commit, use Conventional
+   Commits and keep each commit focused on the spec.
 
 ## Report back
 
@@ -70,7 +74,7 @@ When finished, report:
 - **Delivered:** what behaviour now exists.
 - **Files changed:** grouped by layer.
 - **Tests:** exact commands and results, including the red step you observed.
-- **Verification:** output summary of `npm run verify`.
+- **Verification:** output summary of `npm run verify` and `npm run format:check` (separate gate).
 - **Risks / follow-ups:** anything left out or worth watching.
 
 If blocked, report the exact error, what you tried, and the smallest decision

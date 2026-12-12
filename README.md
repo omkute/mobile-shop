@@ -68,6 +68,13 @@ npm run build         # API bundle + web production build
 npm run verify        # all of the above, in order
 ```
 
+## TDD and quality evidence
+
+Behaviour changes preserve a real red → green → refactor commit series and PR
+evidence (red/green/refactor SHAs, commands, failures, results). See
+[`docs/tdd-workflow.md`](docs/tdd-workflow.md). Historical milestones were not
+retrofitted; M2 in particular landed as one commit (`8af4d58`).
+
 ## Architecture
 
 ```text

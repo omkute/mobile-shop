@@ -241,8 +241,11 @@ A story is done only when:
 3. `npm run verify` is green (typecheck + lint + tests + build).
 4. Public behaviour is documented (API or README) when it changes.
 5. Accessibility and error states are handled in the UI.
-6. The change is a small, reviewable commit with a Conventional Commit message.
+6. The change is a small, reviewable commit series with Conventional Commit
+   messages.
 7. The app still starts from a clean checkout with the documented commands.
+8. Behaviour changes follow the evidence workflow in `docs/tdd-workflow.md`
+   (preserved red/green/refactor commits and PR evidence).
 
 ## 8. Demo script (the interview story)
 

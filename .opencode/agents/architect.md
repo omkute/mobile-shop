@@ -88,9 +88,13 @@ PostgreSQL database. Do not weaken these constraints to make a task easier.
 6. **Review.** Launch `reviewer` with the spec and the base reference. Treat
    blocker/major findings as work to fix. Send them back to the same builder
    session, then verify again.
-7. **Commit.** Only after review passes, ask the builder to commit with a
-   Conventional Commit message. You cannot commit yourself. Then verify with
-   `git log -1` and `git show --stat`.
+7. **Commit series.** For behaviour work, the spec may authorize genuine local
+   test-first commits (`test(...)`, `feat(...)`/`fix(...)`, optional
+   `refactor(...)`) created as the cycle happens. For docs/process-only work, a
+   single reviewed commit is acceptable. Only after review passes is the series
+   final. You cannot commit yourself; verify with `git log` and `git show`.
+   Never push or open a PR unless the user explicitly requests it. See
+   `docs/tdd-workflow.md`.
 8. **Close.** Report concisely: what changed, why, verification evidence, risks,
    and the next step. Update `docs/roadmap.md` by delegating to the builder when
    a milestone item completes.
@@ -104,8 +108,10 @@ PostgreSQL database. Do not weaken these constraints to make a task easier.
 - Every behaviour change needs a test. Every bug fix starts with a failing test.
 - Protect secrets: never ask the builder to print `.env` contents or tokens.
 - Keep the API contract in `packages/contracts`; do not duplicate DTO shapes.
-- Do not let the builder commit red code, skip tests, or change tests to match
-  broken behaviour.
+- The only red commit allowed is the intentional test-only commit; it must be
+  followed by a green implementation commit before review or push. Never allow a
+  red series tip or final state. Do not let the builder skip tests or change
+  tests to match broken behaviour.
 - You may inspect git history and diffs. You may not edit, run arbitrary shell,
   or launch agents outside builder/scout/reviewer.
 - If the builder is blocked twice on the same issue, stop and ask the user.

@@ -27,9 +27,21 @@ reviewer have no edit or arbitrary shell access.
 2. It inspects just enough code and, for non-trivial work, shows a plan.
 3. It writes a self-contained spec and hands it to `builder`.
 4. `builder` implements test-first and runs the relevant tests plus `npm run verify`.
-5. `architect` inspects the actual diff and sends follow-ups if needed.
-6. `reviewer` checks the result; blocker/major findings go back to `builder`.
-7. Only after review passes does the architect ask the builder to commit.
+   For behaviour work, when the spec requests a TDD commit series, the builder
+   creates genuine local commits as each red/green/refactor cycle happens
+   (`test(...)`, `feat(...)`/`fix(...)`, optional `refactor(...)`). Docs and
+   process-only tasks may stay as one reviewed commit.
+5. `architect` inspects the full change with `git status`, `git diff`,
+   `git log`, and `git show`, including the commit series from the base. Confirm
+   tests were added for the behaviour, no unrelated files changed, and no tests
+   were skipped or weakened.
+6. `reviewer` checks the result; blocker/major findings go back to the same
+   builder session as separate fix commits.
+7. Only after review passes is the series final. No push happens unless the user
+   explicitly requests it. When pushed, the complete red/green/optional refactor
+   series is published with a green tip so ancestor SHAs stay inspectable; merge
+   evidence PRs with a merge commit, not squash or rebase. See
+   `docs/tdd-workflow.md`.
 
 ## Usage
 
@@ -116,8 +128,9 @@ the workflow with it.
 
 - **Architect:** no edits, no arbitrary shell, no Code Mode, one builder at a
   time on overlapping files, scoped spec required.
-- **Builder:** test-first only, no test weakening, no scope creep, no commits
-  unless asked. Runs `npm run verify` before reporting.
+- **Builder:** test-first only, no test weakening, no scope creep. Creates local
+  commits only when the spec requests a TDD series or the architect asks, per
+  `docs/tdd-workflow.md`. Runs `npm run verify` before reporting.
 - **Scout:** no edits, no shell, no subagents. Returns paths, symbols, and line
   references.
 - **Reviewer:** no edits, no test execution, git-inspection shell only. Reports
