@@ -3,11 +3,19 @@ import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/http/app';
 import { DrizzleProductRepository } from '../../src/infrastructure/repositories/drizzle-product-repository';
+import { DrizzleUserRepository } from '../../src/infrastructure/repositories/drizzle-user-repository';
+import { ScryptPasswordHasher } from '../../src/infrastructure/security/scrypt-password-hasher';
+import { JoseSessionTokenIssuer } from '../../src/infrastructure/security/jose-session-token';
 import { insertProduct } from '../helpers/product-fixtures';
 import { createTestContext } from '../helpers/test-context';
 
 const context = createTestContext();
-const app = createApp({ products: new DrizzleProductRepository(context.db) });
+const app = createApp({
+  products: new DrizzleProductRepository(context.db),
+  users: new DrizzleUserRepository(context.db),
+  passwordHasher: new ScryptPasswordHasher(),
+  sessionTokens: new JoseSessionTokenIssuer('test-secret-that-is-at-least-32-characters!!'),
+});
 
 describe('GET /api/products', () => {
   beforeEach(async () => {
