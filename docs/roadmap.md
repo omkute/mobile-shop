@@ -43,15 +43,23 @@ the migration was applied, then green after it. CI runs the same gates.
 tests, React Router 7 routes, index migration `0001`, and EXPLAIN evidence in
 `docs/catalog-performance.md`.
 
-## M3 — Accounts
+## M3 — Accounts ✅
 
-- [ ] `users` table, scrypt password hasher, JWT session.
-- [ ] Register/login/logout/me endpoints with cookie + origin checks.
-- [ ] Route guards, auth context, login/register pages.
-- [ ] Rate limiting on auth endpoints.
-- [ ] Tests: hashing, timing-safe login, 401/403, validation.
+- [x] `users` table, scrypt password hasher, JWT session.
+- [x] Register/login/logout/me endpoints with cookie + origin checks.
+- [x] Route guards, auth context, login/register pages.
+- [x] Rate limiting on auth endpoints.
+- [x] Tests: hashing, timing-safe login, 401/403, validation.
 
-**Exit:** customer can stay signed in across refreshes; admin routes reject customers.
+**Exit:** customer can stay signed in across refreshes; admin routes reject
+customers. The reusable `requireRole('ADMIN')` guard is covered at the
+middleware boundary; the first concrete admin routes arrive in M6.
+
+**Evidence:** 80 API tests and 44 web tests, including real-PostgreSQL
+registration/login/session suites, timing-comparable unknown-email handling,
+`429 RATE_LIMITED`, origin rejection, and cookie/refresh behaviour. The
+red → green series and the two honest follow-up commits are listed in
+[`docs/tdd-workflow.md`](tdd-workflow.md#m3-evidence-honest).
 
 ## M4 — Cart
 

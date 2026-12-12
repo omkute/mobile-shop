@@ -100,3 +100,40 @@ behaviour, so not every M2 behaviour has an individual red commit.
 
 This is a single commit, not a complete per-story TDD commit series. M3 onward
 follows the stricter protocol above. M2 history is not rewritten.
+
+## M3 evidence (honest)
+
+M3 kept every red, green, correction, and follow-up commit in place. The table
+names the observed red state and the commit that made it green.
+
+| Story                        | Red commit and observed failure                                                            | Green commit |
+| ---------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
+| US-4 API registration        | `f08cd74` — `/api/auth/register` absent, suite failed on 404                               | `622fb40`    |
+| US-4 web registration        | `45626ab` — no registration route/page or header entry                                     | `111d2f8`    |
+| US-4 friendly network errors | `d9cf1de` — raw `Failed to fetch` shown instead of the friendly fallback                   | `943bd86`    |
+| US-5 API login               | `b93e583` — `/api/auth/login` absent; success, generic-401, and cookie expectations failed | `248cb22`    |
+| US-5 auth rate limiting      | `14f4746` — 31st attempt returned `401` instead of `429`                                   | `4df4556`    |
+| US-5 web login               | `a4c6d46` — no sign-in link, page, payload, error, redirect, or pending-state behaviour    | `f4f816e`    |
+| US-6 API session/origin      | `b8617ec` — `/me` and logout absent; untrusted origins were not rejected                   | `973f617`    |
+| US-6 web session/guards      | `f79221a` — no hydration, protected route, return-to redirect, or logout UI                | `fb673f9`    |
+
+Honest follow-ups, not retrofitted red commits:
+
+- `00b5ebc` — formatting.
+- `bdcabe0` — corrected cookie typing in the registration integration test.
+- `4745369` — removed an unused development secret export.
+- `5e2c739` — compatibility aliases added during the rename; `beb4698` removed
+  them once all imports used the canonical modules.
+- `beb4698` — US-4 review findings: required auth dependencies, shared contract
+  parsing, hashing/config hardening, and consistent API error handling.
+- `0baf4cf`, `0ba72ea` — follow-up integration-test construction and unused-import
+  fixes.
+- `91270e2` — typed Express request augmentation without a lint-suppressing
+  namespace.
+- `45d997c` — moved the dev servers to ports 3001/3002 so port 3000 stays
+  available for another local app.
+- `d0c8688` — characterization test for existing inline registration validation;
+  it passed immediately, so no red state is claimed.
+
+Verification at the M3 tip: `npm run verify` and `npm run format:check` passed
+with 80 API tests and 44 web tests.
