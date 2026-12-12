@@ -3,11 +3,9 @@ import type { SessionTokenPayload, SessionTokenVerifier } from '../application/p
 import { AppError } from './errors';
 import { SESSION_COOKIE_NAME } from './session-cookie';
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: SessionTokenPayload;
-    }
+declare module 'express-serve-static-core' {
+  interface Request {
+    user?: SessionTokenPayload;
   }
 }
 
