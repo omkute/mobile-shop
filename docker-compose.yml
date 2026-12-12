@@ -1,0 +1,23 @@
+name: volt
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: volt-db
+    environment:
+      POSTGRES_USER: volt
+      POSTGRES_PASSWORD: volt
+      POSTGRES_DB: volt
+    ports:
+      - '5433:5432'
+    volumes:
+      - volt-db-data:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U volt -d volt']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  volt-db-data:

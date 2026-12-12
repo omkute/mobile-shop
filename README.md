@@ -1,1 +1,106 @@
-# mobile-shop
+# Volt
+
+A calm, curated smartphone store built as a craft apprenticeship: **TDD, clean
+code, Extreme Programming, and full-stack ownership**.
+
+> Status: Milestone 1 — walking skeleton. The catalog is served by PostgreSQL
+> through an Express API and rendered by React. Accounts, cart, checkout, and
+> admin follow in `docs/roadmap.md`.
+
+## Stack
+
+- **API:** Node 24, TypeScript, Express 5, Zod 4, Drizzle ORM, PostgreSQL 17
+- **Web:** React 19, Vite 7, TanStack Query 5, plain CSS
+- **Contracts:** shared Zod schemas in `packages/contracts`
+- **Tests:** Vitest, Supertest, React Testing Library, MSW
+- **Local infrastructure:** Docker Compose
+- **Agent workflow:** architect/builder/scout/reviewer — see below
+
+## Quickstart
+
+Prerequisites: Node 24+, Docker, npm 11+.
+
+```sh
+npm install
+cp apps/api/.env.example apps/api/.env   # optional; sensible defaults exist
+npm run db:up
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+- Web: <http://localhost:5173>
+- API: <http://localhost:3000/api/health>
+- Catalog: <http://localhost:3000/api/products>
+
+The Vite dev server proxies `/api` to port 3000, so cookies and requests stay
+same-origin in development.
+
+### Database scripts
+
+```sh
+npm run db:up          # start PostgreSQL 17 on localhost:5433
+npm run db:down        # stop it (data volume is kept)
+npm run db:reset       # delete the volume and start fresh
+npm run db:migrate     # apply migrations to the dev database
+npm run db:seed        # idempotent product seed
+npm run db:migrate:test -w @volt/api   # apply migrations to volt_test
+```
+
+Integration tests use `postgresql://volt:volt@localhost:5433/volt_test`, a
+separate database created by the Compose init script.
+
+## Quality gates
+
+```sh
+npm run typecheck     # strict TypeScript, all workspaces
+npm run lint          # ESLint 9 flat config
+npm run test          # API + web tests
+npm run build         # API bundle + web production build
+npm run verify        # all of the above, in order
+```
+
+## Architecture
+
+```text
+apps/api
+  src/http/           Express routes, presenters, error envelope
+  src/application/    use cases + repository ports
+  src/domain/         entities and business rules
+  src/infrastructure/ Drizzle repositories and adapters
+  src/db/             schema, client, migrations, seed
+  test/unit           fast, no IO
+  test/integration    HTTP + real PostgreSQL
+
+apps/web
+  src/features/       catalog, auth, cart, checkout, admin (by milestone)
+  src/components/     shared UI
+  src/lib/            API client
+  src/test/           MSW server + render helpers
+
+packages/contracts    Zod schemas shared by API and web
+docs/                 roadmap, ADRs, agent workflow
+```
+
+Dependencies point inward: HTTP → application → domain. Repositories implement
+application ports; the domain knows nothing about Express, Drizzle, or React.
+See `docs/decisions/0001-modular-monolith.md` for the reasoning.
+
+## Agent workflow
+
+This repository ships a cost-tiered OpenCode setup:
+
+- **architect** (Kimi K3.1 Pro) plans, writes specs, delegates, and verifies. It
+  cannot edit files or run arbitrary shell.
+- **builder** (Beam Contributor) implements test-first.
+- **scout** (Beam Contributor) explores read-only.
+- **reviewer** (DeepSeek V4 Pro) independently reviews the diff.
+
+Start a new OpenCode session at the repo root; the header should read
+`architect · kimi-k3.1-pro`. Full details, costs, model swaps, and guardrails:
+[`docs/architect-workflow.md`](docs/architect-workflow.md).
+
+## Roadmap
+
+Milestone plan and Definition of Done: [`docs/roadmap.md`](docs/roadmap.md).
+Product scope and acceptance criteria: [`requirements.md`](requirements.md).

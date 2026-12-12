@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait db
+
+      - name: Migrate dev database
+        run: npm run db:migrate
+
+      - name: Migrate test database
+        run: npm run db:migrate:test
+
+      - name: Verify typecheck, lint, tests, build
+        run: npm run verify
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v

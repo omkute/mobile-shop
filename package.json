@@ -1,0 +1,42 @@
+{
+  "name": "volt",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Volt — a craft-first smartphone store",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @volt/api\" \"npm run dev -w @volt/web\"",
+    "build": "npm run build -w @volt/api && npm run build -w @volt/web",
+    "test": "npm run test -w @volt/api && npm run test -w @volt/web",
+    "test:unit": "npm run test:unit -w @volt/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d db",
+    "db:migrate": "npm run db:migrate -w @volt/api",
+    "db:migrate:test": "npm run db:migrate:test -w @volt/api",
+    "db:seed": "npm run db:seed -w @volt/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}
