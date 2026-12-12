@@ -1,6 +1,9 @@
 import { loadConfig } from './config';
 import { createDb } from './db/client';
 import { DrizzleProductRepository } from './infrastructure/repositories/drizzle-product-repository';
+import { DrizzleUserRepository } from './infrastructure/repositories/drizzle-user-repository';
+import { JoseSessionTokenIssuer } from './infrastructure/security/jose-session-token';
+import { ScryptPasswordHasher } from './infrastructure/security/scrypt-password-hasher';
 import { createApp } from './http/app';
 
 const config = loadConfig();
@@ -8,6 +11,10 @@ const { db, pool } = createDb(config.databaseUrl);
 
 const app = createApp({
   products: new DrizzleProductRepository(db),
+  users: new DrizzleUserRepository(db),
+  passwordHasher: new ScryptPasswordHasher(),
+  sessionTokens: new JoseSessionTokenIssuer(config.jwtSecret),
+  cookieSecure: config.nodeEnv === 'production',
 });
 
 const server = app.listen(config.port, () => {
