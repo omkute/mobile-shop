@@ -37,5 +37,3 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     jwtSecret,
   };
 }
-
-export const DEV_JWT_SECRET_VALUE = DEV_JWT_SECRET;
