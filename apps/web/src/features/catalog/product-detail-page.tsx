@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, fetchProductDetail } from '../../lib/api';
+import { useCart } from '../cart/cart-context';
 import { describeStock, formatMoney, stockTone } from './product-format';
 
 export function ProductDetailPage() {
@@ -12,6 +14,9 @@ export function ProductDetailPage() {
     queryFn: ({ signal }) => fetchProductDetail(slug ?? '', signal),
     enabled: Boolean(slug),
   });
+  const { addItem } = useCart();
+  const [cartError, setCartError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const product = query.data;
   const isNotFound = query.isError && query.error instanceof ApiError && query.error.status === 404;
@@ -65,7 +70,30 @@ export function ProductDetailPage() {
     return null;
   }
 
-  const soldOut = product.stock === 0;
+  const soldOut = product ? product.stock === 0 : false;
+
+  async function handleAddToCart() {
+    if (!product) return;
+    setCartError(null);
+    setAdding(true);
+    try {
+      await addItem(product.id, 1);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        navigate(`/login?next=${encodeURIComponent(location.pathname)}`);
+        return;
+      }
+      if (error instanceof ApiError && error.code === 'INSUFFICIENT_STOCK') {
+        setCartError('Not enough stock for that quantity.');
+      } else if (error instanceof ApiError) {
+        setCartError(error.message);
+      } else {
+        setCartError('Could not add to cart. Please try again.');
+      }
+    } finally {
+      setAdding(false);
+    }
+  }
 
   return (
     <section className="product-detail">
@@ -94,6 +122,23 @@ export function ProductDetailPage() {
           <p className={`stock stock--${soldOut ? 'sold-out' : 'available'}`}>
             {soldOut ? 'Restocking soon' : 'Ready to ship'}
           </p>
+          {!soldOut ? (
+            <div className="product-detail__cart">
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={() => void handleAddToCart()}
+                disabled={adding}
+              >
+                {adding ? 'Adding…' : 'Add to cart'}
+              </button>
+              {cartError ? (
+                <p className="form-error" role="alert">
+                  {cartError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           <h2>Specifications</h2>
           <dl className="specs">
             <div>

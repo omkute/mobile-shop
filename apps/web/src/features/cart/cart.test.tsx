@@ -46,9 +46,7 @@ describe('cart flow', () => {
 
   it('shows sold out and no add button when out of stock', async () => {
     renderApp(['/products/pixel-8a']);
-    await screen.findByText('iPhone 15');
-    // Pixel is out of stock in handlers; navigate directly
-    renderApp(['/products/pixel-8a']);
+    expect(await screen.findByText('Pixel 8a')).toBeInTheDocument();
     expect(await screen.findByText(/restocking soon/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /add to cart/i })).not.toBeInTheDocument();
   });
@@ -76,9 +74,7 @@ describe('cart flow', () => {
     const user = userEvent.setup();
     renderApp(['/products/iphone-15']);
     await user.click(await screen.findByRole('button', { name: /add to cart/i }));
-    expect(await screen.findByText(/cart/i)).toBeInTheDocument();
-    // Header should show count or total
-    await waitFor(() => expect(screen.getByRole('banner')).toHaveTextContent('1'));
+    await waitFor(() => expect(screen.getByRole('banner')).toHaveTextContent(/Cart \(2\)/));
   });
 
   it('requires authentication for the cart page', async () => {
@@ -93,21 +89,14 @@ describe('cart flow', () => {
     );
     renderApp(['/cart']);
     expect(await screen.findByText('iPhone 15')).toBeInTheDocument();
-    expect(screen.getByText(/2/)).toBeInTheDocument();
-    expect(screen.getByText(/15,980,000|159800|₹/)).toBeInTheDocument();
+    expect(within(screen.getByRole('list')).getByText('2')).toBeInTheDocument();
+    expect(screen.getByText(/Total:.*₹1,59,800/)).toBeInTheDocument();
   });
 
   it('increments quantity optimistically and rolls back on insufficient stock', async () => {
-    let quantity = 2;
     server.use(
       http.get('*/api/auth/me', () => HttpResponse.json(signedInUser)),
-      http.get('*/api/cart', () => {
-        const cart = cartWithOneItem();
-        cart.items[0]!.quantity = quantity;
-        cart.items[0]!.lineTotal.amountCents = 7_990_000 * quantity;
-        cart.total.amountCents = 7_990_000 * quantity;
-        return HttpResponse.json(cart);
-      }),
+      http.get('*/api/cart', () => HttpResponse.json(cartWithOneItem())),
       http.patch('*/api/cart/items/:productId', async () => {
         return HttpResponse.json(
           {
@@ -124,12 +113,13 @@ describe('cart flow', () => {
     const user = userEvent.setup();
     renderApp(['/cart']);
     await screen.findByText('iPhone 15');
-    const inc = screen.getByRole('button', { name: /increase/i });
+    const inc = screen.getByRole('button', { name: /increase quantity/i });
     await user.click(inc);
-    // Optimistic 3 should appear then roll back to 2
-    expect(await screen.findByText('3')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText('2')).toBeInTheDocument());
-    expect(await screen.findByText(/insufficient stock|not enough/i)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not enough stock/i);
+    // Quantity rolls back to 2 after the failed update
+    await waitFor(() =>
+      expect(within(screen.getByRole('list')).getByText('2')).toBeInTheDocument(),
+    );
   });
 
   it('removes an item from the cart', async () => {

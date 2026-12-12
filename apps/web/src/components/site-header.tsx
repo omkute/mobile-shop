@@ -1,8 +1,11 @@
 import { Link } from 'react-router';
 import { useAuth } from '../features/auth/use-auth';
+import { useCart } from '../features/cart/cart-context';
 
 export function SiteHeader() {
   const { user, logout, isLoggingOut } = useAuth();
+  const { cart } = useCart();
+  const cartCount = cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
   return (
     <header className="site-header">
@@ -16,6 +19,7 @@ export function SiteHeader() {
         <nav className="site-nav" aria-label="Main">
           <a href="#shop">Shop</a>
           <a href="#why-volt">Why Volt</a>
+          <Link to="/cart">Cart{cartCount > 0 ? ` (${cartCount})` : ''}</Link>
           {user ? (
             <>
               <Link to="/account">Account</Link>

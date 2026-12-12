@@ -40,6 +40,9 @@ export const handlers = [
       { status: 401 },
     );
   }),
+  http.get('*/api/cart', () => {
+    return HttpResponse.json({ items: [], total: { amountCents: 0, currency: 'INR' } });
+  }),
   http.get('*/api/products', () => {
     return HttpResponse.json(sampleProductList);
   }),
